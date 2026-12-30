@@ -99,7 +99,7 @@ export function createField({ canvas, boxes, still }) {
       for (let i = 0; i < N; i++) { lit[i] = 0; delay[i] = f.viewport ? r() * SWEEP : clamp((f.p[i * 3] * c + f.p[i * 3 + 2] * z) / f.w + 0.5, 0, 1) * SWEEP + r() * 0.08; }
       orbit.yaw = orbit.pitch = orbit.vy = 0;
       canvas.dataset.shape = name;
-    }).catch(() => {}); // a missing data file leaves the previous shape in place
+    }).catch((e) => console.warn(`Shape “${name}” did not load`, e)); // the previous shape stays in place
   }
 
   function aim(dt) {

@@ -62,7 +62,7 @@ function eye(n) {
   const stops = [[0, rgb('#ffd2bf')], [0.12, rgb(HOT)], [0.3, rgb(SIGNAL)], [0.6, rgb(COBALT)], [0.84, rgb(COBALT)], [0.95, rgb(NIGHT)], [1, rgb(NIGHT)]];
   const fibre = Array.from({ length: spokes }, () => [r.around() * 0.09, 0.8 + r() * 0.5, r.around() * 0.012]);
   for (let i = 0; i < iris; i++) {
-    const k = i % spokes, [shift, light, bend] = fibre[k], t = (Math.floor(i / spokes) + 0.25 + r() * 0.5) / (iris / spokes);
+    const k = i % spokes, [shift, light, bend] = fibre[k], t = Math.min(1, (Math.floor(i / spokes) + 0.25 + r() * 0.5) / (iris / spokes));
     const a = (k / spokes) * TAU + bend * (1 + t * 3), th = 0.27 + t * 0.55, s = Math.sin(th), c = Math.cos(th), dish = R - 0.34 * (1 - t) ** 0.7;
     const d = [Math.cos(a) * s, Math.sin(a) * s, c], size = 0.5 * R * s * (TAU / spokes);
     f.set(i, d.map((v) => v * dish), 0.05 + r() * 0.03, Math.min(0.075, size * 0.92), blend(stops, t + shift * Math.sin(t * Math.PI)).map((v) => v * light * 1.25), basis([Math.cos(a) * c, Math.sin(a) * c, -s], d));
@@ -167,16 +167,26 @@ function genres(n) {
   return f;
 }
 
-// Zomato: 105 restaurants from the project's CSV, placed by PCA and coloured by k-means segment.
-async function clusters(n) {
-  const list = await json('assets/lab/restaurants.json'), colors = [COBALT, '#c9d8ff', HOT, '#ffc46b', SIGNAL].map(rgb), each = Math.floor(n / list.length);
-  const f = shape(n, { w: 9.5, h: 6.4, pitch: 0.25, yaw: 0.2, spin: 0.05 });
-  for (let i = 0; i < each * list.length; i++) {
-    const [, cost, , seg, x, y, z] = list[(i / each) | 0], k = i % each, rad = 0.1 + cost / 7500;
-    const d = spiral(k, each);
-    f.set(i, [x * 4 + d[0] * rad, y * 2.6 + d[1] * rad, z * 2.8 + d[2] * rad], 0.036 + rad * 0.05, 0.036 + rad * 0.05, colors[seg], outward(d));
-  }
-  f.label = (i) => { const p = list[(i / each) | 0]; return p ? `${p[0]}: ₹${p[1]} per person, ${p[2].join(', ')}` : null; };
+// Foreign matter detector: every labelled object in the validation images, where it sat in its image. One sheet per class.
+async function detections(n) {
+  const classes = await json('assets/lab/detections.json'), colors = [COBALT, '#a884ff', HOT, '#ffc46b', '#f4f8ff', SIGNAL].map(rgb), info = [];
+  const total = classes.reduce((s, c) => s + c.boxes.length / 4, 0), step = Math.ceil(total / (n * 0.9)) * 4; // phones have fewer pixels, so they get an even sample
+  const edge = Math.floor((n - classes.reduce((s, c) => s + Math.ceil(c.boxes.length / step), 0)) / classes.length), facing = along(0, 0, 1);
+  const f = shape(n, { w: 11.9, h: 7.8, pitch: 0.2, yaw: -0.72 }), W = 6.4, H = 4; // images are 1920 × 1200
+  let i = 0;
+  classes.forEach(({ name, map, boxes }, k) => {
+    const z = (k - 2.5) * 1.75, count = boxes.length / 4, dim = mix(colors[k], BLACK, 0.45);
+    for (let b = 0; b < boxes.length; b += step, i++) {
+      const [x, y, w, h] = boxes.slice(b, b + 4).map((v) => v / 1000);
+      f.set(i, [(x - 0.5) * W, (0.5 - y) * H, z], 0.03, Math.max(0.026, Math.sqrt(w * W * h * H) * 0.42), colors[k].map((v) => v * 1.7), facing); // facing away from the key light, so lifted
+      info[i] = `${name}: one of ${count}, mAP ${map}`;
+    }
+    for (let e = 0; e < edge; e++, i++) { // the border of the image
+      const d = ((e + 0.5) / edge) * 2 * (W + H), top = d < W || (d > W + H && d < 2 * W + H), s = d < W ? d : d < W + H ? d - W : d < 2 * W + H ? d - W - H : d - 2 * W - H, long = (W + H) / edge;
+      f.set(i, top ? [s - W / 2, d < W ? H / 2 : -H / 2, z] : [d < W + H ? W / 2 : -W / 2, s - H / 2, z], long * 0.8, 0.012, dim, top ? FLAT : UP);
+    }
+  });
+  f.label = (k) => info[k] ?? null;
   return f;
 }
 
@@ -239,7 +249,7 @@ async function text(n, words) {
   return f;
 }
 
-const BUILD = { eye, portrait, tree, terrain, genres, clusters, globe, rest };
+const BUILD = { eye, portrait, tree, terrain, genres, detections, globe, rest };
 const cache = new Map();
 export function formation(name, n) {
   if (name.startsWith('text:')) return text(n, name.slice(5));
