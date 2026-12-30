@@ -284,6 +284,10 @@ form.addEventListener('submit', async (e) => {
   } finally { button.disabled = false; }
 });
 
+/* ---------- Résumé ---------- */
+// Without a built-in PDF viewer, a phone may hand the file to Word, which breaks the layout. Show a picture of the page there.
+if (navigator.pdfViewerEnabled === false) $$('a[type="application/pdf"]').forEach((a) => { a.href = 'assets/Gaurav_Pandey_Resume.webp'; a.removeAttribute('type'); });
+
 /* ---------- Command palette ---------- */
 const palette = $('#palette'), input = $('#palette-input'), list = $('#palette-list');
 const jump = (hash) => () => { location.hash = hash; };
@@ -296,7 +300,7 @@ const commands = [
   ['Skills', 'Section', jump('#skills')],
   ['Certificates', 'Section', jump('#certificates')],
   ['Contact me', 'Section', jump('#contact')],
-  ['Download résumé', 'PDF', () => $('a[download][href$=".pdf"]').click()],
+  ['View résumé', 'PDF', () => $('a[href*="Pandey_Resume"]').click()],
   ['Copy email address', EMAIL, copyEmail],
   ['Open LinkedIn', 'New tab', open('https://www.linkedin.com/in/gaurav-pandey-1a155b2a3/')],
   ['Open GitHub', 'New tab', open('https://github.com/Gauravpandey0025')],

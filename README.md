@@ -27,7 +27,7 @@ Then open http://localhost:8000. Opening `index.html` directly will not work, be
 
 ## Common changes
 
-- **Résumé:** replace `assets/Gaurav_Pandey_Resume.pdf` and keep the file name.
+- **Résumé:** replace `assets/Gaurav_Pandey_Resume.pdf` and `assets/Gaurav_Pandey_Resume.webp`, and keep the file names. The second is a picture of the page, for phones that can't show PDFs.
 - **A certificate:** copy one `<li>` in the Certificates section of `index.html`.
 - **A project:** add a `.panel`, a `.rail` button and a `case-…` dialog in `index.html`, then a shape in `js/formations.js`.
 
