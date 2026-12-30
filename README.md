@@ -1,44 +1,44 @@
-# Portfolio Website — Publish Guide
+# Gaurav Pandey, portfolio
 
-This repository contains a static portfolio site (HTML/CSS). Below are quick steps to publish it publicly using GitHub Pages. You can also use Netlify/Vercel — instructions included.
+Live at https://gauravpandey0025.github.io/MY-Portfolio/
 
-## Option A — GitHub Pages (recommended)
+A static site: plain HTML, CSS and JavaScript modules. There is no build step and nothing to install.
 
-1. Create a new GitHub repository (e.g. `portfolio`).
-2. From your local project folder run:
-
-```bash
-git init
-git add .
-git commit -m "Initial commit"
-git branch -M main
-git remote add origin https://github.com/<your-username>/<repo>.git
-git push -u origin main
-```
-
-3. The repository already contains a GitHub Actions workflow that publishes the repository root to the `gh-pages` branch on every push to `main`. No extra secrets required.
-
-4. After the first successful push, GitHub Pages will serve the site from the `gh-pages` branch. The URL will be:
+## Run it
 
 ```
-https://<your-username>.github.io/<repo>/
+python -m http.server 8000
 ```
 
-5. If your EmailJS integration is used, update the placeholders in `index.html` with your EmailJS public key/service ID/template ID so contact form emails work.
+Then open http://localhost:8000. Opening `index.html` directly will not work, because browsers block modules on `file://`.
 
-## Option B — Netlify (drag & drop or via Git)
+## Where things are
 
-- Drag & drop the project folder in Netlify to publish quickly.
-- Or connect the GitHub repo in Netlify and set the build/publish directory to `/` (no build command required).
+| File | What it does |
+| --- | --- |
+| `index.html` | All the text: projects, case studies, experience, skills, certificates |
+| `style.css` | Colours, type and layout. The colours are at the top |
+| `js/main.js` | Page behaviour: navigation, project scroll, case studies, skills, contact form, search |
+| `js/field.js` | The 3D scene and its motion (Three.js) |
+| `js/formations.js` | The shapes the pixels build, each from project data |
+| `js/lab.js` | The live demo |
+| `js/sales-model.js` | The trained sales model, running in the browser |
+| `assets/lab/` | Model weights and the data behind the shapes |
 
-## Option C — Vercel
+## Common changes
 
-- Use `vercel` CLI or connect the GitHub repo. For a static folder, Vercel will deploy automatically.
+- **Résumé:** replace `assets/Gaurav_Pandey_Resume.pdf` and keep the file name.
+- **A certificate:** copy one `<li>` in the Certificates section of `index.html`.
+- **A project:** add a `.panel`, a `.rail` button and a `case-…` dialog in `index.html`, then a shape in `js/formations.js`.
 
-## Notes
+## Check the model
 
-- The contact form is set up to use EmailJS client-side (edit `index.html` and replace `YOUR_PUBLIC_KEY`, `YOUR_SERVICE_ID`, and `YOUR_TEMPLATE_ID`).
-- If you want me to finish configuring the EmailJS template or commit any keys, paste them here and I can update the file.
+```
+node --test tests/models.test.mjs
+```
 
----
-If you want, I can push the repo initialization commands for you (I can't push to your GitHub account without credentials). Tell me your preferred host (GitHub Pages / Netlify / Vercel) and I'll continue.
+This compares the browser model with the original Python results.
+
+## Credits
+
+[Three.js](https://threejs.org) (MIT). [Mona Sans](https://github.com/github/mona-sans) and [Martian Mono](https://github.com/evilmartians/mono) (SIL Open Font License).
